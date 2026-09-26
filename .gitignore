@@ -1,0 +1,12 @@
+node_modules/
+data.sqlite
+data.sqlite-shm
+data.sqlite-wal
+.env
+public/uploads/*
+!public/uploads/.gitkeep
+data.local.db
+data.local.db-shm
+data.local.db-wal
+.DS_Store
+emojilib-4.0.3.tgz

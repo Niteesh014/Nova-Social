@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nova</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c3aed'/%3E%3Cstop offset='1' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='6' fill='%230b0b14'/%3E%3Cpath d='M12 2.6l2.6 6.6 6.8 1.6-5.2 4.7 1.6 6.9L12 18.2l-5.8 4.2 1.6-6.9L2.6 10.8l6.8-1.6z' fill='url(%23g)'/%3E%3Ccircle cx='12' cy='12' r='2.1' fill='%23fff'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@800&family=Playfair+Display:wght@700&family=Special+Elite&family=Caveat:wght@700&family=Pacifico&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+<!-- Shown the instant the page loads, before app.js has decided whether
+     you're logged in — without this, the login screen flashes on screen
+     for a moment on every refresh (even when you're about to land back in
+     the app) because the HTML below has to paint something before the
+     token check finishes. Hidden by init() in app.js as soon as it knows
+     which screen to show. -->
+<div id="boot-loading" class="boot-loading">
+  <div class="boot-spinner"></div>
+</div>
+
+<!-- Icon sprite: one small hand-drawn set used everywhere instead of emoji -->
+<svg style="display:none">
+  <symbol id="i-orbit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="2.4"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(18 12 12)"/>
+  </symbol>
+  <symbol id="i-telescope" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 4.2l10.5 6-3 5.2-10.5-6z"/><circle cx="6.8" cy="14.5" r="1.6"/><path d="M4 20l3.2-5.5"/>
+  </symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.5 9a5.5 5.5 0 0111 0c0 5 2 6.5 2 6.5h-15s2-1.5 2-6.5z"/><path d="M10 19a2 2 0 004 0"/>
+  </symbol>
+  <symbol id="i-bell-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 6.5a5.5 5.5 0 019 4.2v1.8c0 2.2.7 3.6 1.3 4.4M6.7 10.5c-.1.4-.2 1-.2 1.9 0 5-2 6.5-2 6.5h13"/>
+    <path d="M10 19a2 2 0 004 0"/><path d="M3 3l18 18"/>
+  </symbol>
+  <symbol id="i-planet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="5.2"/><ellipse cx="12" cy="12" rx="10" ry="3" transform="rotate(-20 12 12)"/>
+  </symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4.2 5-6.5 8-6.5s6.8 2.3 8 6.5"/>
+  </symbol>
+  <symbol id="i-at" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="4"/><path d="M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-4 7.5"/>
+  </symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3.2"/>
+    <path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.4-2-3.4-2.3.7a7.5 7.5 0 0 0-1.7-1l-.4-2.4h-4l-.4 2.4a7.5 7.5 0 0 0-1.7 1l-2.3-.7-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.4 2 3.4 2.3-.7a7.5 7.5 0 0 0 1.7 1l.4 2.4h4l.4-2.4a7.5 7.5 0 0 0 1.7-1l2.3.7 2-3.4-2-1.4Z"/>
+  </symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+  </symbol>
+  <symbol id="i-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/>
+  </symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c5 0 9 4 10 7-.4 1.2-1.3 2.6-2.5 3.9M6.3 6.3C4 7.9 2.5 10 2 12c1 3 5 7 10 7 1.3 0 2.5-.2 3.6-.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+  </symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2.5c2.6 2.4 4 5.7 4 8.8 0 2-.6 3.9-1.6 5.4H9.6C8.6 15.2 8 13.3 8 11.3c0-3.1 1.4-6.4 4-8.8z"/>
+    <circle cx="12" cy="10.5" r="1.6"/>
+    <path d="M8 14.2l-2.5 3.3 3.3-1"/><path d="M16 14.2l2.5 3.3-3.3-1"/>
+    <path d="M10.2 18.5c0 1.3.8 2.3 1.8 2.3s1.8-1 1.8-2.3"/>
+  </symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9.5 21H6a2 2 0 01-2-2V5a2 2 0 012-2h3.5"/><path d="M15.5 16.5L21 11l-5.5-5.5"/><path d="M21 11H9.5"/>
+  </symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3l2.5 5.6 6.1.6-4.6 4.1 1.3 6-5.3-3.2-5.3 3.2 1.3-6-4.6-4.1 6.1-.6z"/>
+  </symbol>
+  <symbol id="i-comment" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 14.5a2.2 2.2 0 01-2.2 2.2H8.5L4 21V6.2A2.2 2.2 0 016.2 4h12.6A2.2 2.2 0 0121 6.2z"/>
+  </symbol>
+  <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15.5l-5.3-5.3a1 1 0 00-1.4 0L5 19.5"/>
+  </symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 2.5l2.1 6L20 10.6l-5.9 2.1L12 18.7l-2.1-6L4 10.6l5.9-2.1z"/>
+  </symbol>
+  <!-- Brand mark: a bright core with rays bursting outward — a "nova". -->
+  <symbol id="i-nova" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3.1" fill="currentColor" stroke="none"/>
+    <path d="M12 1.8v3.6M12 18.6v3.6M22.2 12h-3.6M5.4 12H1.8M19.1 4.9l-2.5 2.5M7.4 16.6l-2.5 2.5M19.1 19.1l-2.5-2.5M7.4 7.4L4.9 4.9"/>
+  </symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7.5 19 3 20l1-4.5z"/>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 6L6 18"/><path d="M6 6l12 12"/>
+  </symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>
+  </symbol>
+  <symbol id="i-music-play" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M8 5v14l11-7z"/>
+  </symbol>
+  <symbol id="i-music-pause" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M7 5h4v14H7zM13 5h4v14h-4z"/>
+  </symbol>
+  <symbol id="i-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 9v6h4l5 5V4L8 9H4z"/>
+    <path d="M17 8a5 5 0 0 1 0 8"/><path d="M19.5 5.5a9 9 0 0 1 0 13"/>
+  </symbol>
+  <symbol id="i-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 9v6h4l5 5V4L8 9H4z"/>
+    <path d="M16 9l6 6M22 9l-6 6"/>
+  </symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 8a2 2 0 012-2h1.2l1.4-2h6.8l1.4 2H21a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><circle cx="12" cy="13.5" r="3.6"/>
+  </symbol>
+  <symbol id="i-tick-one" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 12l5 5L20 6"/>
+  </symbol>
+  <symbol id="i-tick-two" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1 12l5 5L16 6"/><path d="M9 12l5 5L23 6"/>
+  </symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 13a8 8 0 0116 0"/><path d="M7.5 13a4.5 4.5 0 019 0"/><circle cx="12" cy="13" r="1.6"/><path d="M12 14.6V21"/>
+  </symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="4.2"/>
+    <path d="M12 2.5v2.4M12 19.1v2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"/>
+  </symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/>
+  </symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 7h16"/><path d="M9 7V4.8c0-.4.4-.8.9-.8h4.2c.5 0 .9.4.9.8V7"/>
+    <path d="M6.5 7l1 12.3c0 .9.8 1.7 1.7 1.7h5.6c.9 0 1.7-.8 1.7-1.7L17.5 7"/>
+  </symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 9l6 6 6-6"/>
+  </symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 6l-6 6 6 6"/>
+  </symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 6l6 6-6 6"/>
+  </symbol>
+</svg>
+
+<!-- Ambient starfield background, drawn once and reused behind both screens -->
+<canvas id="starfield"></canvas>
+<div id="shooting-stars"></div>
+
+<div id="auth-screen" class="screen hidden">
+  <div class="auth-hero">
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <div class="hero-brand"><svg class="icon icon-lg"><use href="#i-nova"/></svg>Nova</div>
+      <h1>A social galaxy that shows its work.</h1>
+      <p>Every other feed ranks you with a black box. Nova tells you exactly why a post is in your orbit — and gets out of your way otherwise.</p>
+      <ul class="hero-points">
+        <li><svg class="icon"><use href="#i-telescope"/></svg>Transparent, explainable ranking</li>
+        <li><svg class="icon"><use href="#i-sparkle"/></svg>Honestly-labeled AI compose-assist</li>
+        <li><svg class="icon"><use href="#i-planet"/></svg>Real profiles, follows, notifications</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="auth-form-panel">
+    <div class="auth-card">
+      <!-- "Sign in with Google" works the same for a brand-new visitor or a
+           returning one -- Google tells our server who they are and our
+           backend creates the account on first use -- so it lives above the
+           Log in / Sign up tabs instead of inside either form. -->
+      <div id="google-signin-btn"></div>
+      <div class="auth-divider"><span>or</span></div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="login">Log in</button>
+        <button class="tab-btn" data-tab="signup">Sign up</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <label class="field-label">Email or username</label>
+        <input type="text" id="login-username" placeholder="you@example.com or yourname" autocomplete="username" required />
+        <label class="field-label">Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" required />
+        <button type="submit" class="primary-btn full-width">Log in</button>
+        <p class="error" id="login-error"></p>
+      </form>
+
+      <form id="signup-form" class="auth-form hidden">
+        <div id="signup-step-email">
+          <label class="field-label">Email</label>
+          <input type="email" id="signup-email" placeholder="you@example.com" autocomplete="email" required />
+          <button type="button" id="signup-send-otp-btn" class="primary-btn full-width">Send verification code</button>
+        </div>
+
+        <div id="signup-step-details" class="hidden">
+          <p class="otp-hint">Code sent to <b id="signup-email-display"></b> · <button type="button" id="signup-change-email-btn" class="link-btn">change</button></p>
+          <label class="field-label">Verification code</label>
+          <input type="text" id="signup-otp" placeholder="6-digit code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" />
+          <button type="button" id="signup-resend-btn" class="link-btn">Resend code</button>
+
+          <label class="field-label">Username</label>
+          <input type="text" id="signup-username" placeholder="letters, numbers, _" autocomplete="username" />
+          <label class="field-label">Display name</label>
+          <input type="text" id="signup-display" placeholder="How you'll appear" />
+          <label class="field-label">Password</label>
+          <input type="password" id="signup-password" placeholder="8+ characters" autocomplete="new-password" minlength="8" required />
+          <ul id="signup-password-requirements" class="password-requirements hidden">
+            <li data-rule="length">At least 8 characters</li>
+            <li data-rule="upper">An uppercase letter</li>
+            <li data-rule="lower">A lowercase letter</li>
+            <li data-rule="number">A number</li>
+            <li data-rule="special">A special character</li>
+          </ul>
+          <button type="submit" class="primary-btn full-width">Create account</button>
+        </div>
+
+        <p class="error" id="signup-error"></p>
+      </form>
+
+      <p class="auth-footer">&copy; <span id="auth-footer-year"></span> Nova. All rights reserved.</p>
+    </div>
+  </div>
+</div>
+
+<div id="app-screen" class="screen hidden">
+  <div id="app-shell">
+
+    <nav class="rail">
+      <a href="#/" class="rail-brand"><svg class="icon icon-lg"><use href="#i-nova"/></svg><span class="rail-label">Nova</span></a>
+
+      <a href="#/" class="rail-item" data-nav="home">
+        <svg class="icon"><use href="#i-orbit"/></svg><span class="rail-label">Orbit</span>
+      </a>
+
+      <button class="rail-item" id="rail-search-btn" type="button">
+        <svg class="icon"><use href="#i-telescope"/></svg><span class="rail-label">Explore</span>
+      </button>
+
+      <button class="rail-item" id="rail-notif-btn" type="button">
+        <svg class="icon"><use href="#i-bell"/></svg><span class="rail-label">Signals</span>
+        <span id="notif-badge" class="badge hidden">0</span>
+      </button>
+
+      <a href="#/messages" class="rail-item" data-nav="messages">
+        <svg class="icon"><use href="#i-signal"/></svg><span class="rail-label">Messages</span>
+        <span id="comms-badge" class="badge hidden">0</span>
+      </a>
+
+      <a href="#" id="rail-profile-link" class="rail-item">
+        <svg class="icon"><use href="#i-planet"/></svg><span class="rail-label">My Planet</span>
+      </a>
+
+      <a href="#/settings" class="rail-item" data-nav="settings">
+        <svg class="icon"><use href="#i-gear"/></svg><span class="rail-label">Settings</span>
+      </a>
+
+      <div class="rail-spacer"></div>
+
+      <div class="rail-user">
+        <span id="me-avatar" class="avatar avatar-sm"></span>
+        <span id="me-name" class="rail-label rail-username"></span>
+        <button id="logout-btn" class="rail-icon-btn" title="Log out">
+          <svg class="icon"><use href="#i-logout"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Search flyout -->
+    <div id="search-overlay" class="overlay hidden">
+      <div class="search-panel">
+        <div class="search-panel-header">
+          <div class="search-input-wrap">
+            <svg class="icon"><use href="#i-telescope"/></svg>
+            <input type="text" id="search-input" placeholder="Scan the galaxy for people…" autocomplete="off" />
+          </div>
+          <button id="search-close-btn" class="rail-icon-btn" type="button"><svg class="icon"><use href="#i-close"/></svg></button>
+        </div>
+        <div id="search-results" class="people-list search-results"></div>
+      </div>
+    </div>
+
+    <main class="content">
+
+      <section id="view-feed">
+        <div class="content-header">
+          <h1>Your Orbit</h1>
+        </div>
+
+        <div id="story-tray" class="story-tray"></div>
+
+        <section class="composer">
+          <span id="composer-avatar" class="avatar avatar-sm"></span>
+          <div class="composer-main">
+            <textarea id="compose-body" maxlength="500" placeholder="Transmit something to the galaxy…"></textarea>
+            <div id="compose-image-preview" class="compose-image-preview hidden">
+              <img id="compose-image-img" src="" alt="" />
+              <button id="compose-image-remove" type="button"><svg class="icon"><use href="#i-close"/></svg></button>
+            </div>
+            <div class="composer-row">
+              <label class="icon-btn file-btn" title="Add image">
+                <svg class="icon"><use href="#i-image"/></svg>
+                <input type="file" id="compose-image-input" accept="image/*" class="hidden" />
+              </label>
+              <button id="compose-gif-btn" type="button" class="icon-btn emoji-trigger-btn" title="Add GIF"><span class="gif-btn-label">GIF</span></button>
+              <button id="compose-emoji-btn" type="button" class="icon-btn emoji-trigger-btn" title="Add emoji">🙂</button>
+              <span id="compose-counter" class="compose-counter">500</span>
+              <button id="post-btn" type="button" class="primary-btn">Post</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="feed" class="feed"></section>
+      </section>
+
+      <section id="view-profile" class="hidden">
+        <div class="profile-cover"></div>
+        <div class="profile-header">
+          <span id="profile-avatar" class="avatar avatar-xl"></span>
+          <div class="profile-info">
+            <div class="profile-name-row">
+              <h2 id="profile-display-name"></h2>
+              <button id="profile-follow-btn" class="follow-btn hidden" type="button"></button>
+              <button id="profile-message-btn" class="message-btn hidden" type="button">
+                <svg class="icon"><use href="#i-signal"/></svg>Message
+              </button>
+              <button id="profile-edit-btn" class="edit-btn hidden" type="button">
+                <svg class="icon"><use href="#i-edit"/></svg>Edit profile
+              </button>
+              <div class="profile-more-wrap hidden" id="profile-more-wrap">
+                <button id="profile-more-btn" class="rail-icon-btn" type="button" title="More">⋯</button>
+                <div id="profile-more-menu" class="dropdown-menu profile-more-menu hidden">
+                  <button id="profile-restrict-btn" type="button">Restrict</button>
+                  <button id="profile-block-btn" class="danger" type="button">Block</button>
+                </div>
+              </div>
+            </div>
+            <div id="profile-username" class="profile-username"></div>
+            <div id="profile-meta-row" class="profile-meta-row hidden"></div>
+            <p id="profile-bio" class="profile-bio"></p>
+            <button id="profile-music-widget" class="profile-music-widget hidden" type="button">
+              <span class="profile-music-play-icon">
+                <svg class="icon icon-xs" id="profile-music-play-svg"><use href="#i-music-play"/></svg>
+              </span>
+              <span class="profile-music-bars"><span></span><span></span><span></span></span>
+              <span class="profile-music-info">
+                <span id="profile-music-title" class="profile-music-title"></span>
+                <span id="profile-music-artist" class="profile-music-artist"></span>
+              </span>
+            </button>
+            <div class="profile-stats">
+              <button class="stat-btn" id="profile-posts-btn"><b id="profile-post-count">0</b> posts</button>
+              <button class="stat-btn" id="profile-followers-btn"><b id="profile-follower-count">0</b> followers</button>
+              <button class="stat-btn" id="profile-following-btn"><b id="profile-following-count">0</b> following</button>
+            </div>
+          </div>
+        </div>
+        <div id="profile-highlights" class="highlights-row"></div>
+        <div id="profile-private-notice" class="private-notice hidden">
+          <svg class="icon"><use href="#i-lock"/></svg>
+          <div><b>This account is private</b><div>Follow to see their posts.</div></div>
+        </div>
+        <div id="profile-blocked-notice" class="private-notice hidden">
+          <svg class="icon"><use href="#i-block"/></svg>
+          <div><b>You've blocked this account</b><div>Unblock to see their profile again.</div></div>
+        </div>
+        <section id="profile-posts" class="feed"></section>
+      </section>
+
+      <section id="view-messages" class="hidden">
+        <div class="content-header">
+          <h1>Messages</h1>
+        </div>
+        <div class="messages-shell">
+          <div class="conversations-pane">
+            <div class="conversations-pane-header">
+              <span class="conversations-pane-title">Chats</span>
+              <button id="new-message-btn" class="rail-icon-btn" type="button" title="New message">
+                <svg class="icon"><use href="#i-edit"/></svg>
+              </button>
+            </div>
+            <div id="conversations-list" class="conversations-list"></div>
+            <div id="archived-section" class="archived-section hidden">
+              <button id="archived-toggle" class="archived-toggle" type="button">Archived (<span id="archived-count">0</span>)</button>
+              <div id="archived-list" class="conversations-list hidden"></div>
+            </div>
+          </div>
+          <div class="thread-pane">
+            <div id="thread-empty" class="empty-state">
+              <svg class="icon"><use href="#i-signal"/></svg>
+              <div>Pick a conversation, or open someone's profile and hit Message.</div>
+            </div>
+            <div id="thread-active" class="thread-active hidden">
+              <div class="thread-header">
+                <button id="thread-back-btn" class="rail-icon-btn thread-back-btn" type="button" title="Back to conversations">
+                  <svg class="icon"><use href="#i-back"/></svg>
+                </button>
+                <a href="#" id="thread-author-link" class="thread-author-link">
+                  <span id="thread-avatar" class="avatar avatar-sm"></span>
+                  <span class="thread-header-names">
+                    <span id="thread-name" class="thread-name"></span>
+                    <span id="thread-presence" class="thread-presence"></span>
+                  </span>
+                </a>
+                <div class="thread-header-actions">
+                  <button id="thread-search-btn" class="rail-icon-btn" type="button" title="Search in chat"><svg class="icon"><use href="#i-telescope"/></svg></button>
+                  <button id="thread-menu-btn" class="rail-icon-btn" type="button" title="More"><svg class="icon"><use href="#i-edit"/></svg></button>
+                  <div id="thread-menu" class="dropdown-menu hidden">
+                    <button id="thread-menu-close" type="button">Close chat</button>
+                    <!-- Set nickname, Chat theme, Pin/Unpin and Mute are already
+                         available elsewhere (Set nickname/Chat theme/Mute in the
+                         Chat info panel, Pin in the conversation's own menu in the
+                         Chats list) -- kept mounted (hidden) rather than removed
+                         since Chat info's buttons trigger these via .click(). -->
+                    <button id="thread-menu-nickname" type="button" class="hidden">Set nickname…</button>
+                    <button id="thread-menu-theme" type="button" class="hidden">Chat theme…</button>
+                    <button id="thread-menu-pin" type="button" class="hidden">Pin conversation</button>
+                    <button id="thread-menu-mute" type="button" class="hidden">Mute</button>
+                    <button id="thread-menu-disappearing" type="button">Turn on disappearing messages</button>
+                    <button id="thread-menu-block" type="button" class="danger">Block</button>
+                    <!-- Delete chat is already available from the conversation's
+                         own menu in the Chats list (conv-menu-delete). -->
+                    <button id="thread-menu-delete" type="button" class="danger hidden">Delete chat</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="thread-search-bar" class="thread-search-bar hidden">
+                <svg class="icon"><use href="#i-telescope"/></svg>
+                <input type="text" id="thread-search-input" placeholder="Search this conversation…" autocomplete="off" />
+                <span id="thread-search-count" class="thread-search-count"></span>
+                <button id="thread-search-close" class="rail-icon-btn" type="button"><svg class="icon"><use href="#i-close"/></svg></button>
+              </div>
+
+              <div id="pinned-bar" class="pinned-bar hidden"></div>
+
+              <div id="thread-messages" class="thread-messages"></div>
+
+              <div id="typing-indicator" class="typing-indicator hidden">
+                <span class="typing-dots"><span></span><span></span><span></span></span>
+              </div>
+
+              <div id="reply-preview-bar" class="composer-banner hidden">
+                <div class="composer-banner-text"><span class="composer-banner-label">Replying to</span><span id="reply-preview-text"></span></div>
+                <button id="reply-preview-cancel" type="button"><svg class="icon icon-xs"><use href="#i-close"/></svg></button>
+              </div>
+              <div id="edit-banner" class="composer-banner hidden">
+                <div class="composer-banner-text"><span class="composer-banner-label">Editing message</span></div>
+                <button id="edit-banner-cancel" type="button"><svg class="icon icon-xs"><use href="#i-close"/></svg></button>
+              </div>
+
+              <div id="thread-blocked-notice" class="thread-blocked-notice hidden">
+                <svg class="icon icon-xs"><use href="#i-block"/></svg>
+                <span id="thread-blocked-notice-text"></span>
+                <button id="thread-blocked-unblock-btn" type="button" class="hidden">Unblock</button>
+              </div>
+
+              <form id="thread-form" class="thread-form">
+                <!-- On a narrow phone screen these five collapse behind the
+                     "+" toggle below (see .thread-tools-extra in CSS); on
+                     anything wider they just sit inline as before. -->
+                <button type="button" id="thread-tools-toggle" class="icon-btn thread-tool-btn thread-tools-toggle-btn" title="More">
+                  <svg class="icon"><use href="#i-close"/></svg>
+                </button>
+                <div id="thread-tools-extra" class="thread-tools-extra">
+                  <label class="icon-btn file-btn thread-tool-btn" title="Send a photo">
+                    <svg class="icon"><use href="#i-image"/></svg>
+                    <input type="file" id="thread-image-input" accept="image/*" class="hidden" />
+                  </label>
+                  <button type="button" id="thread-viewonce-btn" class="icon-btn thread-tool-btn" title="Send next photo as view once">
+                    <svg class="icon"><use href="#i-eye-off"/></svg>
+                  </button>
+                  <label class="icon-btn file-btn thread-tool-btn" title="Send a document">
+                    <svg class="icon"><use href="#i-edit"/></svg>
+                    <input type="file" id="thread-document-input" class="hidden" />
+                  </label>
+                  <button type="button" id="thread-contact-btn" class="icon-btn thread-tool-btn" title="Share a contact">
+                    <svg class="icon"><use href="#i-user"/></svg>
+                  </button>
+                  <button type="button" id="thread-sticker-btn" class="icon-btn thread-tool-btn" title="Stickers">🚀</button>
+                  <button type="button" id="thread-gif-btn" class="icon-btn thread-tool-btn" title="GIF"><span class="gif-btn-label">GIF</span></button>
+                </div>
+                <button type="button" id="thread-emoji-btn" class="icon-btn thread-tool-btn" title="Emoji">🙂</button>
+                <input type="text" id="thread-input" placeholder="Send a transmission…" maxlength="1000" autocomplete="off" />
+                <button type="submit" class="primary-btn" id="thread-send-btn">Send</button>
+              </form>
+
+              <div id="emoji-picker" class="picker-popover hidden">
+                <div class="emoji-search-wrap"><input type="text" id="emoji-search-input" class="emoji-search-input" placeholder="Search emoji…" /></div>
+                <div id="emoji-empty-msg" class="emoji-empty-msg hidden">No emoji found</div>
+                <div class="picker-section-label hidden" id="emoji-recent-label">Recently used</div>
+                <div id="emoji-recent-grid" class="picker-grid"></div>
+                <div class="picker-section-label" id="emoji-all-label">Emoji</div>
+                <div id="emoji-grid" class="picker-grid"></div>
+              </div>
+              <div id="sticker-picker" class="picker-popover hidden">
+                <div class="picker-section-label">Stickers</div>
+                <div id="sticker-grid" class="picker-grid sticker-grid"></div>
+              </div>
+              <div id="theme-picker" class="picker-popover hidden">
+                <div class="picker-section-label">Chat theme</div>
+                <div id="theme-grid" class="theme-grid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-settings" class="hidden">
+        <div class="content-header">
+          <h1>Settings</h1>
+        </div>
+
+        <div class="settings-grid">
+          <div class="settings-card">
+            <h3>Account</h3>
+            <form id="settings-profile-form" class="settings-form modern-form">
+              <div class="modern-field">
+                <label class="field-label" for="settings-display-name">Display name</label>
+                <div class="input-shell">
+                  <svg class="icon icon-xs input-shell-icon"><use href="#i-user"/></svg>
+                  <input type="text" id="settings-display-name" maxlength="50" placeholder="Your name" required />
+                </div>
+              </div>
+              <div class="modern-field">
+                <label class="field-label" for="settings-username">Username</label>
+                <div class="input-shell">
+                  <svg class="icon icon-xs input-shell-icon"><use href="#i-at"/></svg>
+                  <input type="text" id="settings-username" maxlength="24" pattern="[a-zA-Z0-9_.]+" placeholder="username" required title="Letters, numbers, underscores and periods only." />
+                </div>
+              </div>
+              <button type="submit" class="primary-btn modern-submit-btn">Save changes</button>
+              <div id="settings-profile-error" class="error"></div>
+            </form>
+          </div>
+
+          <div class="settings-card">
+            <h3>Password</h3>
+            <form id="settings-password-form" class="settings-form modern-form">
+              <!-- Hidden entirely for a "Sign in with Google" account that has
+                   never set a real password -- there's nothing to confirm
+                   against, so asking for it would just be confusing. Shown
+                   again automatically once they've set one. -->
+              <p id="settings-password-google-hint" class="settings-hint hidden">You signed up with Google &mdash; set a password below if you'd also like to log in with your username and password.</p>
+              <div class="modern-field" id="settings-current-password-field">
+                <label class="field-label" for="settings-current-password">Current password</label>
+                <div class="input-shell">
+                  <svg class="icon icon-xs input-shell-icon"><use href="#i-lock"/></svg>
+                  <input type="password" id="settings-current-password" autocomplete="current-password" placeholder="••••••••" />
+                </div>
+              </div>
+              <div class="modern-field">
+                <label class="field-label" for="settings-new-password">New password</label>
+                <div class="input-shell">
+                  <svg class="icon icon-xs input-shell-icon"><use href="#i-lock"/></svg>
+                  <input type="password" id="settings-new-password" autocomplete="new-password" placeholder="At least 8 characters" required minlength="8" />
+                </div>
+                <ul id="settings-password-requirements" class="password-requirements hidden">
+                  <li data-rule="length">At least 8 characters</li>
+                  <li data-rule="upper">An uppercase letter</li>
+                  <li data-rule="lower">A lowercase letter</li>
+                  <li data-rule="number">A number</li>
+                  <li data-rule="special">A special character</li>
+                </ul>
+              </div>
+              <button type="submit" id="settings-password-submit-btn" class="primary-btn modern-submit-btn">Change password</button>
+              <div id="settings-password-error" class="error"></div>
+            </form>
+          </div>
+
+          <div class="settings-card" id="settings-phone-card">
+            <h3>Phone number</h3>
+            <p class="settings-hint">Optional &mdash; add a phone number and verify it with a one-time code so it's harder for anyone else to take over your account. Nobody else can see it.</p>
+
+            <div id="settings-phone-verified" class="settings-link-row hidden" style="cursor:default;">
+              <span>
+                <b id="settings-phone-verified-number">&nbsp;</b>
+                <div class="settings-hint" style="color:var(--accent);">Verified</div>
+              </span>
+              <button type="button" id="settings-phone-remove-btn" class="secondary-btn">Remove</button>
+            </div>
+
+            <form id="settings-phone-send-form" class="settings-form modern-form hidden">
+              <div class="modern-field">
+                <label class="field-label">Phone number</label>
+                <div style="display:flex; gap:8px;">
+                  <div class="input-shell" style="max-width:80px; flex:0 0 auto;">
+                    <span class="input-shell-icon" style="opacity:.7;">+</span>
+                    <input type="text" id="settings-phone-country" maxlength="4" placeholder="91" inputmode="numeric" required />
+                  </div>
+                  <div class="input-shell" style="flex:1;">
+                    <input type="text" id="settings-phone-number" maxlength="14" placeholder="Phone number" inputmode="numeric" required />
+                  </div>
+                </div>
+              </div>
+              <label class="settings-toggle-row" style="padding:0 0 6px;">
+                <span>Send code via</span>
+                <span style="display:flex; gap:14px;">
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="radio" name="settings-phone-channel" value="sms" checked /> SMS</label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="radio" name="settings-phone-channel" value="whatsapp" /> WhatsApp</label>
+                </span>
+              </label>
+              <button type="submit" class="primary-btn modern-submit-btn">Send code</button>
+              <div id="settings-phone-send-error" class="error"></div>
+            </form>
+
+            <form id="settings-phone-verify-form" class="settings-form modern-form hidden">
+              <p class="settings-hint" id="settings-phone-sent-hint">Code sent.</p>
+              <div class="modern-field">
+                <label class="field-label" for="settings-phone-code">Enter code</label>
+                <div class="input-shell">
+                  <svg class="icon icon-xs input-shell-icon"><use href="#i-lock"/></svg>
+                  <input type="text" id="settings-phone-code" maxlength="8" inputmode="numeric" placeholder="4-digit code" required />
+                </div>
+              </div>
+              <button type="submit" class="primary-btn modern-submit-btn">Verify</button>
+              <button type="button" id="settings-phone-resend-btn" class="secondary-btn">Resend code</button>
+              <div id="settings-phone-verify-error" class="error"></div>
+            </form>
+
+            <p id="settings-phone-unconfigured" class="settings-hint hidden">Phone verification isn't set up yet.</p>
+          </div>
+
+          <div class="settings-card settings-card-wide">
+            <h3>Privacy</h3>
+            <label class="settings-toggle-row">
+              <span>
+                <b>Private account</b>
+                <div class="settings-hint">Only approved followers can see your posts and profile.</div>
+              </span>
+              <span class="switch"><input type="checkbox" id="settings-private-toggle" /><span class="switch-track"></span></span>
+            </label>
+
+            <label class="settings-toggle-row">
+              <span>
+                <b>Show activity status</b>
+                <div class="settings-hint">Let people you message see when you were last active — and hides theirs from you too, if you turn it off.</div>
+              </span>
+              <span class="switch"><input type="checkbox" id="settings-activity-toggle" /><span class="switch-track"></span></span>
+            </label>
+
+            <button type="button" id="settings-restricted-row" class="settings-link-row">
+              <span>Restricted accounts</span>
+              <span class="settings-link-row-right">
+                <svg class="icon icon-xs"><use href="#i-chevron-right"/></svg>
+              </span>
+            </button>
+
+            <button type="button" id="settings-blocked-row" class="settings-link-row">
+              <span>Blocked accounts</span>
+              <span class="settings-link-row-right">
+                <svg class="icon icon-xs"><use href="#i-chevron-right"/></svg>
+              </span>
+            </button>
+          </div>
+
+          <div class="settings-card">
+            <h3>Notifications</h3>
+            <div class="settings-toggle-grid">
+              <label class="settings-toggle-row"><span>Likes</span><span class="switch"><input type="checkbox" id="settings-notif-likes" /><span class="switch-track"></span></span></label>
+              <label class="settings-toggle-row"><span>Comments</span><span class="switch"><input type="checkbox" id="settings-notif-comments" /><span class="switch-track"></span></span></label>
+              <label class="settings-toggle-row"><span>New followers</span><span class="switch"><input type="checkbox" id="settings-notif-follows" /><span class="switch-track"></span></span></label>
+              <label class="settings-toggle-row"><span>Mentions</span><span class="switch"><input type="checkbox" id="settings-notif-mentions" /><span class="switch-track"></span></span></label>
+            </div>
+
+            <label class="settings-toggle-row settings-mute-row">
+              <span>Mute notifications</span>
+              <span class="mute-controls">
+                <span id="settings-mute-summary" class="settings-hint">Not muted</span>
+                <select id="mute-duration-select" class="mute-select">
+                  <option value="" selected>Mute for&hellip;</option>
+                  <option value="60">1 hour</option>
+                  <option value="480">8 hours</option>
+                  <option value="1440">24 hours</option>
+                  <option value="0">Until I turn it back on</option>
+                </select>
+                <button id="settings-unmute-btn" type="button" class="mute-unmute-link hidden">Unmute</button>
+              </span>
+            </label>
+          </div>
+
+          <div class="settings-card settings-danger">
+            <h3>Danger zone</h3>
+            <button id="settings-logout-btn" class="secondary-btn" type="button">Log out</button>
+            <div class="settings-subheader" style="margin-top:18px;">Delete account</div>
+            <p class="settings-hint">This permanently deletes your account and everything tied to it — posts, messages, follows. There's no undo.</p>
+            <button id="settings-delete-account-btn" class="danger-btn" type="button">Delete my account</button>
+          </div>
+
+          <div class="settings-card settings-card-wide">
+            <h3>Appearance</h3>
+            <p class="settings-hint">Theme for the whole app &mdash; currently <b id="settings-theme-current">Supernova</b>.</p>
+            <div id="settings-theme-grid" class="theme-swatch-grid"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <aside class="right-rail">
+      <div class="rail-card">
+        <div class="rail-card-header">Suggested for you</div>
+        <div id="suggested-list" class="people-list"></div>
+      </div>
+      <div class="rail-footer">&copy; <span id="rail-footer-year"></span> Nova &middot; Built by Niteesh</div>
+    </aside>
+
+  </div>
+</div>
+
+<!-- Edit profile modal -->
+<div id="edit-profile-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Edit profile</h3>
+      <button id="edit-close-x" class="rail-icon-btn" type="button"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="modal-avatar-row">
+      <span id="edit-avatar-preview" class="avatar avatar-xl"></span>
+      <label class="upload-label"><svg class="icon"><use href="#i-camera"/></svg>Change photo<input type="file" id="edit-avatar-input" accept="image/*" class="hidden" /></label>
+    </div>
+    <label class="field-label">Display name</label>
+    <input type="text" id="edit-display-name" placeholder="Display name" maxlength="50" />
+    <label class="field-label">Bio</label>
+    <div class="bio-field-row">
+      <textarea id="edit-bio" placeholder="Tell people about yourself" maxlength="160"></textarea>
+      <button id="bio-emoji-btn" type="button" class="icon-btn emoji-trigger-btn" title="Add emoji">🙂</button>
+    </div>
+    <div class="field-row-split">
+      <div>
+        <label class="field-label">Gender</label>
+        <!-- A native <select>'s open dropdown is drawn by the OS, not by our
+             CSS, so it always looked out of place next to the rest of this
+             dark, custom-styled modal. This is a hand-built dropdown that
+             matches the app instead — same visual language as every other
+             popover menu — with a hidden input keeping the #edit-gender id
+             and value contract the rest of the code already relies on. -->
+        <div class="custom-select" data-select-root="gender">
+          <button type="button" class="custom-select-btn" id="gender-select-btn">
+            <span class="custom-select-label">Prefer not to say</span>
+            <svg class="icon icon-xs custom-select-chevron"><use href="#i-chevron-down"/></svg>
+          </button>
+          <div class="dropdown-menu custom-select-menu hidden" id="gender-select-menu">
+            <button type="button" data-value="">Prefer not to say</button>
+            <button type="button" data-value="male">Male</button>
+            <button type="button" data-value="female">Female</button>
+            <button type="button" data-value="non_binary">Non-binary</button>
+            <button type="button" data-value="other">Other</button>
+          </div>
+        </div>
+        <input type="hidden" id="edit-gender" />
+      </div>
+      <div>
+        <label class="field-label">Birthday</label>
+        <!-- Same reasoning as Gender — a native date input pops up the
+             browser's own calendar widget, which can't be restyled to
+             match. Three small custom dropdowns (day / month / year) give
+             the same result without ever leaving the app's own look. -->
+        <div class="birthday-select-row">
+          <div class="custom-select custom-select-compact" data-select-root="birth-day">
+            <button type="button" class="custom-select-btn" id="birth-day-select-btn">
+              <span class="custom-select-label">Day</span>
+              <svg class="icon icon-xs custom-select-chevron"><use href="#i-chevron-down"/></svg>
+            </button>
+            <div class="dropdown-menu custom-select-menu custom-select-menu-scroll hidden" id="birth-day-select-menu"></div>
+          </div>
+          <div class="custom-select custom-select-compact" data-select-root="birth-month">
+            <button type="button" class="custom-select-btn" id="birth-month-select-btn">
+              <span class="custom-select-label">Month</span>
+              <svg class="icon icon-xs custom-select-chevron"><use href="#i-chevron-down"/></svg>
+            </button>
+            <div class="dropdown-menu custom-select-menu custom-select-menu-scroll hidden" id="birth-month-select-menu"></div>
+          </div>
+          <div class="custom-select custom-select-compact" data-select-root="birth-year">
+            <button type="button" class="custom-select-btn" id="birth-year-select-btn">
+              <span class="custom-select-label">Year</span>
+              <svg class="icon icon-xs custom-select-chevron"><use href="#i-chevron-down"/></svg>
+            </button>
+            <div class="dropdown-menu custom-select-menu custom-select-menu-scroll hidden" id="birth-year-select-menu"></div>
+          </div>
+        </div>
+        <input type="hidden" id="edit-birth-date" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button id="edit-cancel-btn" type="button" class="secondary-btn">Cancel</button>
+      <button id="edit-save-btn" type="button" class="primary-btn">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Followers / following modal -->
+<div id="people-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="people-modal-title">People</h3>
+      <button id="people-modal-close-x" class="rail-icon-btn" type="button"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="people-modal-list" class="people-list"></div>
+  </div>
+</div>
+
+<!-- Chat info: opened from tapping the thread header's name/avatar
+     instead of navigating straight to the other person's profile. Shows
+     both people (the other person prominently, you at the bottom), a
+     small curated set of per-chat actions (not the full "..." menu), and
+     the photos shared in this conversation. -->
+<div id="chat-info-modal" class="modal-overlay hidden">
+  <div class="modal chat-info-modal">
+    <div class="modal-header">
+      <h3>Chat info</h3>
+      <button id="chat-info-close-x" class="rail-icon-btn" type="button"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+
+    <div id="chat-info-main-view">
+      <a href="#" id="chat-info-other-link" class="chat-info-person">
+        <span id="chat-info-other-avatar" class="avatar avatar-lg"></span>
+        <span class="chat-info-person-names">
+          <span id="chat-info-other-name" class="chat-info-person-name"></span>
+          <span id="chat-info-other-username" class="chat-info-person-username"></span>
+        </span>
+      </a>
+
+      <div class="chat-info-options">
+        <button id="chat-info-nickname" type="button">Set nickname…</button>
+        <button id="chat-info-theme" type="button">Chat theme…</button>
+        <button id="chat-info-mute" type="button">Mute</button>
+      </div>
+
+      <div class="chat-info-media-section">
+        <div class="chat-info-media-header">Shared media</div>
+        <div id="chat-info-media-grid" class="chat-info-media-grid"></div>
+      </div>
+
+      <a href="#" id="chat-info-me-link" class="chat-info-person chat-info-me">
+        <span id="chat-info-me-avatar" class="avatar avatar-lg"></span>
+        <span class="chat-info-person-names">
+          <span id="chat-info-me-name" class="chat-info-person-name"></span>
+          <span id="chat-info-me-username" class="chat-info-person-username"></span>
+        </span>
+      </a>
+    </div>
+
+    <!-- Chat theme sub-view: swaps in for the main view above instead of
+         the theme picker floating separately over the thread behind this
+         panel. Back returns to the main Chat info view. -->
+    <div id="chat-info-theme-view" class="chat-info-theme-view hidden">
+      <button id="chat-info-theme-back" class="chat-info-theme-back" type="button">
+        <svg class="icon"><use href="#i-back"/></svg>
+        <span>Chat theme</span>
+      </button>
+      <div id="chat-info-theme-grid" class="theme-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Blocked accounts: opened from Settings > Privacy, fetched on demand so
+     the list never has to sit loaded on the Settings page itself. -->
+<div id="blocked-accounts-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Blocked accounts</h3>
+      <button id="blocked-accounts-close-x" class="rail-icon-btn" type="button"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="blocked-accounts-list" class="people-list"></div>
+  </div>
+</div>
+
+<!-- Restricted accounts: same pattern as Blocked accounts above, opened
+     from its own Settings > Privacy row. -->
+<div id="restricted-accounts-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Restricted accounts</h3>
+      <button id="restricted-accounts-close-x" class="rail-icon-btn" type="button"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <p class="settings-hint" style="margin:-4px 0 12px;">Restricted people can still see your profile and message you, but their comments only show to you and them, and they can't see when you're active or that you've seen their messages.</p>
+    <div id="restricted-accounts-list" class="people-list"></div>
+  </div>
+</div>
+
+<!-- New message: search someone to start a DM without visiting their profile first -->
+<div id="new-message-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>New message</h3>
+      <button id="new-message-close-x" class="rail-icon-btn" type="button"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="search-input-wrap">
+      <svg class="icon"><use href="#i-telescope"/></svg>
+      <input type="text" id="new-message-search-input" placeholder="Search people…" autocomplete="off" />
+    </div>
+    <div id="new-message-results" class="people-list"></div>
+  </div>
+</div>
+
+<!-- Full-screen image viewer -->
+<div id="image-viewer-overlay" class="overlay hidden">
+  <button id="image-viewer-close" class="rail-icon-btn image-viewer-close" type="button"><svg class="icon"><use href="#i-close"/></svg></button>
+  <img id="image-viewer-img" class="image-viewer-img" src="" alt="" />
+</div>
+
+<!-- Share a contact -->
+<div id="contact-picker-overlay" class="overlay hidden">
+  <div class="modal contact-picker-modal">
+    <div class="modal-header">
+      <h3>Share contact</h3>
+      <button id="contact-picker-close-x" class="rail-icon-btn" type="button"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <input type="text" id="contact-picker-search" placeholder="Search people…" />
+    <div id="contact-picker-list" class="people-list"></div>
+  </div>
+</div>
+
+<!-- Set a per-chat nickname — a real modal matching the rest of the app's
+     design instead of the generic confirm/prompt dialog it used to reuse. -->
+<div id="nickname-modal" class="modal-overlay hidden">
+  <div class="modal nickname-modal">
+    <div class="modal-header">
+      <h3>Set nickname</h3>
+      <button id="nickname-modal-close-x" class="rail-icon-btn" type="button"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <p id="nickname-modal-hint" class="nickname-modal-hint"></p>
+    <label class="field-label">Nickname</label>
+    <div class="nickname-input-row">
+      <input type="text" id="nickname-modal-input" placeholder="Add a nickname…" maxlength="40" />
+      <button id="nickname-modal-emoji-btn" type="button" class="icon-btn emoji-trigger-btn" title="Add emoji">🙂</button>
+    </div>
+    <div class="modal-actions">
+      <button id="nickname-modal-clear" type="button" class="secondary-btn">Clear</button>
+      <button id="nickname-modal-save" type="button" class="primary-btn">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Crop an image before sending / posting -->
+<div id="crop-overlay" class="overlay hidden">
+  <div class="modal crop-modal">
+    <div class="modal-header">
+      <h3>Crop photo</h3>
+      <button id="crop-close-x" class="rail-icon-btn" type="button"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="crop-stage" class="crop-stage">
+      <img id="crop-image" alt="" draggable="false" />
+      <div id="crop-box" class="crop-box">
+        <span class="crop-handle" data-handle="nw"></span>
+        <span class="crop-handle" data-handle="ne"></span>
+        <span class="crop-handle" data-handle="sw"></span>
+        <span class="crop-handle" data-handle="se"></span>
+      </div>
+    </div>
+    <div class="crop-rotate-row">
+      <button id="crop-rotate-left-btn" class="secondary-btn" type="button" title="Rotate left">⟲ Rotate</button>
+      <button id="crop-rotate-right-btn" class="secondary-btn" type="button" title="Rotate right">⟳ Rotate</button>
+    </div>
+    <div class="modal-actions">
+      <button id="crop-skip-btn" class="secondary-btn" type="button">Use original</button>
+      <button id="crop-apply-btn" class="primary-btn" type="button">Crop &amp; continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- Story viewer -->
+<div id="story-viewer-overlay" class="overlay story-viewer-overlay hidden">
+  <div class="story-viewer">
+    <div id="story-progress-bars" class="story-progress-bars"></div>
+    <div class="story-viewer-header">
+      <a href="#" id="story-viewer-author-link" class="story-viewer-author">
+        <span id="story-viewer-avatar" class="avatar avatar-sm"></span>
+        <span class="story-viewer-names">
+          <span id="story-viewer-name"></span>
+          <span id="story-viewer-time" class="story-viewer-time"></span>
+        </span>
+      </a>
+      <div class="story-viewer-actions">
+        <button id="story-viewer-edit-highlight-btn" class="rail-icon-btn hidden" type="button" title="Edit highlight">
+          <svg class="icon"><use href="#i-edit"/></svg>
+        </button>
+        <button id="story-viewer-delete-btn" class="rail-icon-btn hidden" type="button" title="Delete story">
+          <svg class="icon"><use href="#i-trash"/></svg>
+        </button>
+        <button id="story-viewer-close-btn" class="rail-icon-btn" type="button">
+          <svg class="icon"><use href="#i-close"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="story-viewer-media" class="story-viewer-media"></div>
+    <button id="story-viewer-music-badge" class="story-viewer-music-badge hidden" type="button" title="Mute/unmute song">
+      <svg class="icon icon-xs" id="story-viewer-music-svg"><use href="#i-music-play"/></svg>
+      <span id="story-viewer-music-label"></span>
+    </button>
+    <button id="story-viewer-prev-zone" class="story-tap-zone story-tap-zone-left" type="button" aria-label="Previous story"></button>
+    <button id="story-viewer-next-zone" class="story-tap-zone story-tap-zone-right" type="button" aria-label="Next story"></button>
+    <button id="story-viewer-viewers-btn" class="story-viewer-viewers-btn hidden" type="button"></button>
+    <div id="story-viewer-footer" class="story-viewer-footer hidden">
+      <div id="story-reaction-row" class="story-reaction-row">
+        <button type="button" class="story-reaction-btn" data-emoji="❤️">❤️</button>
+        <button type="button" class="story-reaction-btn" data-emoji="😂">😂</button>
+        <button type="button" class="story-reaction-btn" data-emoji="😮">😮</button>
+        <button type="button" class="story-reaction-btn" data-emoji="😢">😢</button>
+        <button type="button" class="story-reaction-btn" data-emoji="👏">👏</button>
+        <button type="button" class="story-reaction-btn" data-emoji="🔥">🔥</button>
+      </div>
+      <form id="story-reply-form" class="story-reply-form">
+        <input type="text" id="story-reply-input" placeholder="Send a message" maxlength="500" autocomplete="off" />
+        <button type="submit" class="story-reply-send-btn" title="Send"><svg class="icon"><use href="#i-rocket"/></svg></button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Story "seen by" list -->
+<div id="story-viewers-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Seen by</h3>
+      <button id="story-viewers-close-x" class="rail-icon-btn" type="button"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="story-viewers-list" class="people-list"></div>
+  </div>
+</div>
+
+<!-- Create story -->
+<div id="create-story-modal" class="modal-overlay story-composer-overlay hidden">
+  <div class="story-composer">
+    <div id="story-canvas-wrap" class="story-canvas-wrap">
+      <div id="story-create-photo-pane">
+        <label class="upload-label story-composer-upload-label" for="story-photo-input">
+          <svg class="icon icon-xs"><use href="#i-image"/></svg> Choose a photo
+        </label>
+        <input type="file" id="story-photo-input" accept="image/*" class="hidden" />
+        <div id="story-photo-preview" class="story-photo-preview hidden"><img id="story-photo-preview-img" src="" alt="" /></div>
+      </div>
+      <div id="story-create-text-pane" class="hidden">
+        <div id="story-text-preview" class="story-text-preview">
+          <textarea id="story-text-input" maxlength="200" placeholder="Type something…"></textarea>
+        </div>
+        <div id="story-color-swatches" class="story-color-swatches"></div>
+      </div>
+      <div id="story-overlay-layer" class="story-overlay-layer"></div>
+      <div id="story-text-style-toolbar" class="story-text-style-toolbar hidden">
+        <div id="story-font-swatches" class="story-font-swatches"></div>
+        <div class="story-text-style-row">
+          <div id="story-text-color-swatches" class="story-text-color-swatches"></div>
+          <label class="story-text-color-custom" title="Custom color">
+            <input type="color" id="story-text-color-input" value="#ffffff" />
+          </label>
+          <div class="story-text-size-controls">
+            <button type="button" id="story-text-size-down" title="Smaller">A−</button>
+            <button type="button" id="story-text-size-up" title="Bigger">A+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="story-composer-topbar">
+        <button id="create-story-close-x" class="story-composer-icon-btn" type="button"><svg class="icon"><use href="#i-close"/></svg></button>
+        <div class="tabs story-create-tabs">
+          <button class="tab-btn active" data-story-tab="photo" type="button">Photo</button>
+          <button class="tab-btn" data-story-tab="text" type="button">Text</button>
+        </div>
+        <span class="story-composer-topbar-spacer" aria-hidden="true"></span>
+      </div>
+
+      <div id="story-sticker-picker" class="story-sticker-picker hidden"></div>
+
+      <div class="story-composer-bottombar">
+        <div class="story-composer-duration-row">
+          <span class="field-label">How long it's shown per view</span>
+          <div id="story-duration-options" class="story-duration-options"></div>
+        </div>
+        <div class="story-compose-toolbar">
+          <button id="story-add-text-btn" type="button" class="story-tool-btn"><svg class="icon icon-xs"><use href="#i-edit"/></svg> Text</button>
+          <button id="story-add-sticker-btn" type="button" class="story-tool-btn"><svg class="icon icon-xs"><use href="#i-sparkle"/></svg> Sticker</button>
+        </div>
+        <button id="create-story-post-btn" class="primary-btn story-composer-share-btn" type="button">Share to story</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Shared music picker (used by story composer, post composer, settings) -->
+<div id="music-picker-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Choose a song</h3>
+      <button id="music-picker-close-x" class="rail-icon-btn" type="button"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="music-search-row">
+      <svg class="icon icon-xs"><use href="#i-telescope"/></svg>
+      <input id="music-picker-search" type="text" placeholder="Search songs, artists, moods…" autocomplete="off">
+    </div>
+    <div id="music-picker-list" class="music-track-list"></div>
+    <p id="music-picker-empty" class="music-empty-hint hidden">No tracks match your search.</p>
+  </div>
+</div>
+
+<!-- Trim which part of a song plays, Instagram-style — shared by the story
+     and post composers, shown right after a track is picked. -->
+<div id="music-trim-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Choose the part to play</h3>
+      <button id="music-trim-close-x" class="rail-icon-btn" type="button"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <p id="music-trim-track-label" class="music-trim-track-label"></p>
+    <div class="music-trim-slider-wrap">
+      <div id="music-trim-fill" class="music-trim-fill"></div>
+      <input type="range" id="music-trim-start-range" min="0" max="100" step="0.5" value="0" />
+      <input type="range" id="music-trim-end-range" min="0" max="100" step="0.5" value="100" />
+    </div>
+    <div class="music-trim-time-row">
+      <span id="music-trim-start-label">0:00</span>
+      <button id="music-trim-preview-btn" type="button" class="music-trim-preview-btn" title="Preview this part">
+        <svg class="icon icon-xs"><use href="#i-music-play"/></svg>
+      </button>
+      <span id="music-trim-end-label">0:15</span>
+    </div>
+    <div class="modal-actions">
+      <button id="music-trim-cancel-btn" class="secondary-btn" type="button">Cancel</button>
+      <button id="music-trim-confirm-btn" class="primary-btn" type="button">Use this part</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create / manage highlight -->
+<div id="highlight-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="highlight-modal-title">New highlight</h3>
+      <button id="highlight-modal-close-x" class="rail-icon-btn" type="button"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <input type="text" id="highlight-title-input" placeholder="Highlight title" maxlength="40" />
+    <div id="highlight-story-picker" class="highlight-story-picker"></div>
+    <div class="modal-actions">
+      <button id="highlight-delete-btn" class="danger-btn hidden" type="button">Delete highlight</button>
+      <button id="highlight-save-btn" class="primary-btn" type="button">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notifications flyout -->
+<div id="notif-overlay" class="overlay hidden">
+  <div class="notif-panel-standalone">
+    <div class="search-panel-header">
+      <h3>Signals</h3>
+      <button id="notif-close-btn" class="rail-icon-btn" type="button"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="notif-list"></div>
+  </div>
+</div>
+
+<template id="post-template">
+  <article class="post">
+    <div class="post-header">
+      <a href="#" class="post-author-link">
+        <span class="avatar avatar-sm post-avatar"></span>
+        <span class="post-author-names">
+          <span class="post-author"></span>
+          <span class="post-meta-row"><span class="post-time"></span></span>
+        </span>
+      </a>
+      <div class="post-kebab-wrap hidden">
+        <button class="post-kebab-btn" type="button" title="Post options">⋯</button>
+        <div class="dropdown-menu post-menu hidden">
+          <button class="post-menu-edit" type="button">Edit caption</button>
+          <button class="post-menu-delete danger" type="button">Delete post</button>
+        </div>
+      </div>
+    </div>
+    <div class="post-music-widget profile-music-widget hidden">
+      <span class="profile-music-play-icon">
+        <svg class="icon icon-xs post-music-play-svg"><use href="#i-music-play"/></svg>
+      </span>
+      <span class="profile-music-bars"><span></span><span></span><span></span></span>
+      <span class="profile-music-info">
+        <span class="post-music-title profile-music-title"></span>
+        <span class="post-music-artist profile-music-artist"></span>
+      </span>
+      <button class="post-music-mute-btn" type="button" title="Mute">
+        <svg class="icon icon-xs post-music-mute-svg"><use href="#i-sound-off"/></svg>
+      </button>
+    </div>
+    <div class="post-body"></div>
+    <img class="post-image hidden" src="" alt="" />
+    <div class="post-actions">
+      <button class="like-btn" type="button">
+        <svg class="icon like-icon"><use href="#i-star"/></svg><span class="like-count">0</span>
+      </button>
+      <button class="comment-toggle-btn" type="button">
+        <svg class="icon"><use href="#i-comment"/></svg><span class="comment-count">0</span>
+      </button>
+      <button class="follow-btn" type="button"></button>
+    </div>
+    <div class="comments-panel hidden">
+      <div class="comments-list"></div>
+      <div class="comment-gif-preview hidden">
+        <img class="comment-gif-preview-img" src="" alt="" />
+        <button type="button" class="comment-gif-remove"><svg class="icon icon-xs"><use href="#i-close"/></svg></button>
+      </div>
+      <form class="comment-form">
+        <span class="avatar avatar-xs comment-form-avatar"></span>
+        <input type="text" class="comment-input" placeholder="Write a comment…" maxlength="300" />
+        <button type="button" class="comment-gif-btn emoji-trigger-btn" title="Add GIF"><span class="gif-btn-label">GIF</span></button>
+        <button type="button" class="comment-emoji-btn emoji-trigger-btn" title="Add emoji">🙂</button>
+        <button type="submit">Reply</button>
+      </form>
+    </div>
+  </article>
+</template>
+
+<template id="post-skeleton-template">
+  <article class="post skeleton-post">
+    <div class="post-header">
+      <span class="avatar avatar-sm skel"></span>
+      <span class="skel skel-line" style="width:120px"></span>
+    </div>
+    <span class="skel skel-line" style="width:90%"></span>
+    <span class="skel skel-line" style="width:60%"></span>
+  </article>
+</template>
+
+<template id="conversation-row-template">
+  <div class="conversation-row">
+    <button class="conversation-row-main" type="button">
+      <span class="avatar avatar-sm conv-avatar"></span>
+      <span class="conv-info">
+        <span class="conv-name"></span>
+        <span class="conv-preview"></span>
+      </span>
+      <span class="conv-icons">
+        <span class="conv-theme-dot hidden"></span>
+        <svg class="icon icon-xs conv-pin-icon hidden"><use href="#i-star"/></svg>
+        <span class="conv-unread-dot hidden"></span>
+      </span>
+    </button>
+    <button class="conv-kebab-btn" type="button">⋯</button>
+    <div class="dropdown-menu conv-menu hidden">
+      <button class="conv-menu-nickname" type="button">Set nickname…</button>
+      <button class="conv-menu-pin" type="button">Pin</button>
+      <button class="conv-menu-mute" type="button">Mute</button>
+      <button class="conv-menu-archive" type="button">Archive</button>
+      <button class="conv-menu-delete danger" type="button">Delete chat</button>
+    </div>
+  </div>
+</template>
+
+<template id="person-row-template">
+  <div class="person-row">
+    <a href="#" class="person-link">
+      <span class="avatar avatar-sm person-avatar"></span>
+      <span class="person-names">
+        <span class="person-display-name"></span>
+        <span class="person-username"></span>
+      </span>
+    </a>
+    <button class="follow-btn small" type="button"></button>
+  </div>
+</template>
+
+<!-- Reusable confirm/prompt modal (replaces native browser confirm()/prompt()) -->
+<div id="ui-modal-backdrop" class="ui-modal-backdrop hidden">
+  <div class="ui-modal" role="dialog" aria-modal="true">
+    <h3 id="ui-modal-title"></h3>
+    <p id="ui-modal-message"></p>
+    <div id="ui-modal-input-row" class="ui-modal-input-row hidden">
+      <input id="ui-modal-input" type="text" class="ui-modal-input" />
+      <button type="button" id="ui-modal-emoji-btn" class="emoji-trigger-btn hidden" title="Add emoji">🙂</button>
+    </div>
+    <div class="ui-modal-actions">
+      <button id="ui-modal-cancel" type="button" class="secondary-btn">Cancel</button>
+      <button id="ui-modal-confirm" type="button" class="primary-btn">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notifications (replaces native browser alert()) -->
+<div id="toast-container" class="toast-container"></div>
+
+<!-- @mention autocomplete dropdown, shared by compose/comment/message inputs -->
+<div id="mention-dropdown" class="mention-dropdown hidden"></div>
+
+<!-- Served automatically by the socket.io package mounted in src/server.js -->
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
