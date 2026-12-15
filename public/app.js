@@ -3955,7 +3955,7 @@ function buildMessageRow(m) {
       bubble.classList.add('doc-bubble');
       const link = document.createElement('a');
       link.className = 'msg-document';
-      link.href = m.document_url;
+      link.href = /^(https?:\/\/|\/uploads\/)/i.test(m.document_url || '') ? m.document_url : '#';
       link.target = '_blank';
       link.rel = 'noopener';
       link.innerHTML = `
