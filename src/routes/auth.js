@@ -204,22 +204,45 @@ router.post('/google', asyncHandler(async (req, res) => {
   res.json({ token, user: { id: user.id, username: user.username, display_name: user.display_name } });
 }));
 
+// Simple in-memory brute-force protection: at most LOGIN_MAX_FAILS failed
+// logins per account name (and per IP) in a LOGIN_WINDOW_MS window.
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_FAILS = 10;
+const loginFails = new Map(); // key -> { count, first }
+
+function tooManyFails(key) {
+  const rec = loginFails.get(key);
+  if (!rec) return false;
+  if (Date.now() - rec.first > LOGIN_WINDOW_MS) { loginFails.delete(key); return false; }
+  return rec.count >= LOGIN_MAX_FAILS;
+}
+function recordFail(key) {
+  const rec = loginFails.get(key);
+  if (!rec || Date.now() - rec.first > LOGIN_WINDOW_MS) loginFails.set(key, { count: 1, first: Date.now() });
+  else rec.count += 1;
+}
+
 router.post('/login', asyncHandler(async (req, res) => {
   // Accepts either a username or an email address in the same field, so
   // existing accounts (username-only, from before email verification
   // existed) and new ones (which always have an email on file) both work.
   const { username, password } = req.body || {};
-  if (!username || !password) {
+  if (!username || !password || typeof username !== 'string' || typeof password !== 'string') {
     return res.status(400).json({ error: 'email/username and password are required' });
   }
   const identifier = username.trim();
+  const keys = [`id:${identifier.toLowerCase()}`, `ip:${req.ip}`];
+  if (keys.some(tooManyFails)) {
+    return res.status(429).json({ error: 'too many failed attempts, try again in 15 minutes' });
+  }
   const user = EMAIL_RE.test(identifier)
     ? await db.prepare('SELECT * FROM users WHERE email = ?').get(identifier.toLowerCase())
     : await db.prepare('SELECT * FROM users WHERE username = ?').get(identifier);
-  if (!user) return res.status(401).json({ error: 'invalid credentials' });
+  if (!user) { keys.forEach(recordFail); return res.status(401).json({ error: 'invalid credentials' }); }
 
   const ok = await bcrypt.compare(password, user.password_hash);
-  if (!ok) return res.status(401).json({ error: 'invalid credentials' });
+  if (!ok) { keys.forEach(recordFail); return res.status(401).json({ error: 'invalid credentials' }); }
+  keys.forEach((k) => loginFails.delete(k));
 
   const token = signToken(user);
   res.json({ token, user: { id: user.id, username: user.username, display_name: user.display_name } });
