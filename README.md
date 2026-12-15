@@ -93,6 +93,15 @@ machine — the cloud services only kick in once you fill in their
 credentials, which you need for hosting it somewhere that doesn't keep a
 persistent local disk (see "Deploying it for real" below).
 
+## Security
+
+- Passwords are hashed with bcrypt; logins use signed JWTs. If `JWT_SECRET` is not set, the server uses a random secret for that run (so a token can never be forged with a known default), and warns you to set one.
+- Login is rate-limited: 10 failed attempts per account name or IP lock login for 15 minutes.
+- Signup requires an emailed one-time code (6 digits, 10-minute expiry, 5 attempts, 60-second resend cooldown).
+- Every media, document and avatar URL a client sends is checked on the server: only this app's own `/uploads/...` paths and `http(s)` URLs are accepted, so a `javascript:` link can't be smuggled into someone's chat.
+- Chat file uploads use an allow-list of document, image, audio and video types (no `.html`, `.svg` or scripts), all responses send `X-Content-Type-Options: nosniff`, and non-media uploads are served as downloads.
+- All SQL uses parameterised queries.
+
 ## Running it locally
 
 ```bash
