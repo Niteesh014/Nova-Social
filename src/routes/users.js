@@ -1,4 +1,5 @@
 const express = require('express');
+const { isSafeUrl, checkOptionalUrl } = require('../urlSafety');
 const bcrypt = require('bcryptjs');
 const db = require('../db');
 const { requireAuth } = require('../auth');
@@ -111,6 +112,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 router.patch('/me', requireAuth, async (req, res) => {
   const { display_name, bio, avatar_url, username, gender, birth_date } = req.body || {};
+  if (avatar_url !== undefined && !checkOptionalUrl(avatar_url)) return res.status(400).json({ error: 'invalid avatar URL' });
   const current = await db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
 
   const next_display_name = display_name !== undefined ? String(display_name).slice(0, 50) || current.display_name : current.display_name;
