@@ -23,6 +23,20 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// Never let the browser guess a file's type (an uploaded .txt must not be
+// treated as HTML), and make non-media uploads download instead of
+// opening inside our domain.
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  next();
+});
+app.use('/uploads', (req, res, next) => {
+  if (!/\.(png|jpe?g|gif|webp|mp4|webm|mov|mp3|m4a|wav|ogg)$/i.test(req.path)) {
+    res.setHeader('Content-Disposition', 'attachment');
+  }
+  next();
+});
+
 app.use('/api/auth', authRoutes);
 app.use('/api/posts', postRoutes);
 app.use('/api/users', userRoutes);
