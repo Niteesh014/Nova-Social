@@ -1,4 +1,5 @@
 const express = require('express');
+const { isSafeUrl, checkOptionalUrl } = require('../urlSafety');
 const db = require('../db');
 const { requireAuth } = require('../auth');
 const { isBlockedEitherWay } = require('../blocks');
@@ -345,6 +346,7 @@ router.post('/with/:username', requireAuth, async (req, res) => {
     finalBody = body.trim();
   } else if (kind === 'image') {
     if (!image_url) return res.status(400).json({ error: 'image_url is required' });
+    if (!isSafeUrl(image_url)) return res.status(400).json({ error: 'invalid image URL' });
     finalImage = image_url;
     finalBody = body && body.trim() ? body.trim().slice(0, 1000) : '';
   } else if (kind === 'gif') {
@@ -353,6 +355,7 @@ router.post('/with/:username', requireAuth, async (req, res) => {
     // for a separate column/kind of storage, only a separate `kind` label
     // for how the frontend renders and previews it.
     if (!gif_url) return res.status(400).json({ error: 'gif_url is required' });
+    if (!isSafeUrl(gif_url)) return res.status(400).json({ error: 'invalid GIF URL' });
     finalImage = gif_url;
     finalBody = body && body.trim() ? body.trim().slice(0, 1000) : '';
   } else if (kind === 'sticker') {
@@ -361,6 +364,7 @@ router.post('/with/:username', requireAuth, async (req, res) => {
     finalSticker = sticker;
   } else if (kind === 'document') {
     if (!document_url) return res.status(400).json({ error: 'document_url is required' });
+    if (!isSafeUrl(document_url)) return res.status(400).json({ error: 'invalid document URL' });
     finalDocUrl = document_url;
     finalDocName = (document_name || 'File').toString().slice(0, 200);
     finalDocSize = Number(document_size) || null;
