@@ -1,4 +1,5 @@
 const express = require('express');
+const { isSafeUrl, checkOptionalUrl } = require('../urlSafety');
 const db = require('../db');
 const { requireAuth } = require('../auth');
 const { isBlockedEitherWay } = require('../blocks');
@@ -124,6 +125,7 @@ router.post('/', requireAuth, async (req, res) => {
   if (!media_url && !text) {
     return res.status(400).json({ error: 'a story needs a photo, a video, or some text' });
   }
+  if (!checkOptionalUrl(media_url)) return res.status(400).json({ error: 'invalid media URL' });
   const mediaType = media_type === 'video' ? 'video' : 'image';
   if (mediaType === 'video' && !media_url) {
     return res.status(400).json({ error: 'a video story needs a video file' });
