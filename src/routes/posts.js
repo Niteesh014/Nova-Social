@@ -1,4 +1,5 @@
 const express = require('express');
+const { isSafeUrl, checkOptionalUrl } = require('../urlSafety');
 const db = require('../db');
 const { requireAuth } = require('../auth');
 const { scorePost } = require('../ranking');
@@ -48,6 +49,7 @@ router.post('/', requireAuth, async (req, res) => {
   const { body, image_url, music_track_id, music_start, music_end } = req.body || {};
   if (!body || !body.trim()) return res.status(400).json({ error: 'body is required' });
   if (body.length > 500) return res.status(400).json({ error: 'body must be 500 chars or fewer' });
+  if (!checkOptionalUrl(image_url)) return res.status(400).json({ error: 'invalid image URL' });
   const track = music_track_id ? getTrack(music_track_id) : null;
   if (music_track_id && !track) return res.status(400).json({ error: 'unknown track' });
 
@@ -213,6 +215,7 @@ router.post('/:id/comments', requireAuth, async (req, res) => {
   if ((!body || !body.trim()) && !gif_url) {
     return res.status(400).json({ error: 'body is required' });
   }
+  if (!checkOptionalUrl(gif_url)) return res.status(400).json({ error: 'invalid GIF URL' });
   const post = await db.prepare('SELECT id, author_id FROM posts WHERE id = ?').get(postId);
   if (!post) return res.status(404).json({ error: 'post not found' });
   if (await isBlockedEitherWay(post.author_id, req.user.id)) return res.status(404).json({ error: 'post not found' });
