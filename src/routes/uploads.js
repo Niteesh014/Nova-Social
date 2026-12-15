@@ -119,16 +119,25 @@ router.post('/video', requireAuth, (req, res) => {
   });
 });
 
-// A general "share a file" endpoint for chat — any non-executable file
-// type, up to 20MB. Returns the original filename and size too, since
-// document bubbles show those instead of a thumbnail.
-const BLOCKED_DOC_EXT = new Set(['.exe', '.bat', '.cmd', '.sh', '.msi', '.com', '.scr']);
+// A general "share a file" endpoint for chat, up to 20MB. Returns the
+// original filename and size too, since document bubbles show those
+// instead of a thumbnail.
+// This is an ALLOW-list on purpose: a block-list let .html / .svg / .js
+// files through, and those run scripts when opened from our own domain
+// (stored XSS that could steal a login token).
+const ALLOWED_DOC_EXT = new Set([
+  '.pdf', '.txt', '.csv', '.md', '.rtf',
+  '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.odt', '.ods', '.odp',
+  '.zip', '.rar', '.7z',
+  '.png', '.jpg', '.jpeg', '.gif', '.webp',
+  '.mp3', '.m4a', '.wav', '.ogg', '.mp4', '.mov', '.webm',
+]);
 const uploadDocument = multer({
   storage,
   limits: { fileSize: 20 * 1024 * 1024 }, // 20MB
   fileFilter: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
-    if (BLOCKED_DOC_EXT.has(ext)) return cb(new Error('That file type is not allowed'));
+    if (!ALLOWED_DOC_EXT.has(ext)) return cb(new Error('That file type is not allowed'));
     cb(null, true);
   },
 });
